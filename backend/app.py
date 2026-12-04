@@ -1022,6 +1022,20 @@ async def _broadcaster_supervisor():
       await asyncio.sleep(1)
 
 
+def _configure_mqtt_tls(client, enabled, insecure, ca_cert):
+  """TLS for one MQTT source (MeshTexas multi-source); upstream's rules:
+  insecure turns certificate checks off and ignores any CA path."""
+  if not enabled:
+    return
+  if insecure:
+    client.tls_set(cert_reqs=ssl.CERT_NONE)
+    client.tls_insecure_set(True)
+  elif ca_cert:
+    client.tls_set(ca_certs=ca_cert)
+  else:
+    client.tls_set()
+
+
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
   global mqtt_clients, broadcaster_task
@@ -1063,14 +1077,7 @@ async def _lifespan(_app: FastAPI):
     if source["username"]:
       client.username_pw_set(source["username"], source["password"])
 
-    if source["tls"]:
-      if source["tls_insecure"]:
-        client.tls_set(cert_reqs=ssl.CERT_NONE)
-        client.tls_insecure_set(True)
-      elif source["ca_cert"]:
-        client.tls_set(ca_certs=source["ca_cert"])
-      else:
-        client.tls_set()
+    _configure_mqtt_tls(client, source["tls"], source["tls_insecure"], source["ca_cert"])
 
     client.on_connect = mqtt_on_connect
     client.on_disconnect = mqtt_on_disconnect

@@ -19,17 +19,20 @@ def configured_client(insecure=False, ca_cert="", enabled=True):
   lifespan = next(n for n in tree.body
                   if isinstance(n, ast.AsyncFunctionDef)
                   and n.name == "_lifespan")
-  tls_block = next(n for n in lifespan.body
-                   if isinstance(n, ast.If)
-                   and isinstance(n.test, ast.Name)
-                   and n.test.id == "MQTT_TLS")
+  # MeshTexas multi-source: each source's client is set up by the
+  # module-level _configure_mqtt_tls helper, which _lifespan calls per source.
+  helper = next(n for n in tree.body
+                if isinstance(n, ast.FunctionDef)
+                and n.name == "_configure_mqtt_tls")
+  assert any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_configure_mqtt_tls"
+             for n in ast.walk(lifespan)), "_lifespan must configure TLS through the helper"
   ssl_imports = [n for n in tree.body if isinstance(n, ast.Import)
                  and any(a.name == "ssl" for a in n.names)]
   client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-  namespace = {"mqtt_client": client, "MQTT_TLS": enabled,
-               "MQTT_TLS_INSECURE": insecure, "MQTT_CA_CERT": ca_cert}
-  code = ast.Module(body=ssl_imports + [tls_block], type_ignores=[])
+  namespace = {}
+  code = ast.Module(body=ssl_imports + [helper], type_ignores=[])
   exec(compile(code, str(APP_PATH), "exec"), namespace)
+  namespace["_configure_mqtt_tls"](client, enabled, insecure, ca_cert)
   return client
 
 

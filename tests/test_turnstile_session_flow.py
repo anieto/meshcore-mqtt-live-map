@@ -275,7 +275,7 @@ def _run_case(case):
       CASES[case](flow)
   finally:
     flow.client.close()
-  assert app.mqtt_client is None
+  assert not app.mqtt_clients  # MeshTexas multi-source: a list of clients
   assert app.broadcaster_task is None
   assert not app.background_tasks
   assert not app.clients
