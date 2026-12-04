@@ -86,6 +86,8 @@ const document = {body: {classList: {toggle(name, value) {isDark = value;}}}};
 const localStorage = {setItem(key, value) {stored = value;}};
 const mapToggle = {}, topoToggle = {};
 const reportError = () => {};
+// MeshTexas: setBaseLayer re-tints the home-area shade for the new map.
+const updateHomeAreaShade = () => {};
 FUNCTION
 setBaseLayer('dark');
 if (FAILURE === 'context') {

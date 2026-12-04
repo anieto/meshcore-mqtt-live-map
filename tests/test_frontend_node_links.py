@@ -58,6 +58,10 @@ const resolveRole = () => 'repeater', markerStyleForDevice = () => ({});
 const updateMarkerLabel = () => {}, syncLayerMembership = () => {};
 const refreshStats = () => {}, refreshViewportLayers = () => {};
 const applyMqttPresenceSummary = () => {};
+// MeshTexas region filter: upsertDevice refreshes the region dropdown, and
+// share links carry the selected region.
+const updateRegionFilterOptions = () => {};
+const selectedRegion = 'all';
 const copyPopupText = () => {}, handleQrPopupClick = () => {};
 const popupBuilds = [];
 const makePopup = device => {
