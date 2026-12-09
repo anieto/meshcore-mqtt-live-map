@@ -177,6 +177,9 @@ from config import (
   SITE_OG_IMAGE,
   SITE_URL,
   SITE_ICON,
+  SITE_APPLE_TOUCH_ICON,
+  SITE_OG_IMAGE_WIDTH,
+  SITE_OG_IMAGE_HEIGHT,
   SITE_FEED_NOTE,
   CUSTOM_LINK_URL,
   PACKET_ANALYZER_URL,
@@ -409,6 +412,14 @@ def _social_image_tags(request: Request, query: str = "") -> Tuple[str, str]:
 
   safe = html.escape(image, quote=True)
   tags = [f'<meta property="og:image" content="{safe}" />']
+  if not query and card == "summary_large_image" and (
+    SITE_OG_IMAGE_WIDTH.isdigit() and SITE_OG_IMAGE_HEIGHT.isdigit()
+  ):
+    # MeshTexas: size of SITE_OG_IMAGE, when configured.
+    tags.extend([
+      f'<meta property="og:image:width" content="{SITE_OG_IMAGE_WIDTH}" />',
+      f'<meta property="og:image:height" content="{SITE_OG_IMAGE_HEIGHT}" />',
+    ])
   if query:
     tags.extend([
       '<meta property="og:image:width" content="1200" />',
@@ -430,12 +441,15 @@ def _apply_branding(
   # Insert URLs and untrusted node labels once, after config substitution.
   fields = {
     "SITE_ICON": html.escape(_public_if_root_relative(SITE_ICON), quote=True),
+    "SITE_APPLE_TOUCH_ICON": html.escape(
+      _public_if_root_relative(SITE_APPLE_TOUCH_ICON), quote=True
+    ),
     "OG_IMAGE_TAG": og,
     "TWITTER_IMAGE_TAG": twitter,
     "SOCIAL_TITLE": html.escape(title, quote=True),
   }
   return re.sub(
-    r"\{\{(SITE_ICON|OG_IMAGE_TAG|TWITTER_IMAGE_TAG|SOCIAL_TITLE)\}\}",
+    r"\{\{(SITE_ICON|SITE_APPLE_TOUCH_ICON|OG_IMAGE_TAG|TWITTER_IMAGE_TAG|SOCIAL_TITLE)\}\}",
     lambda match: fields[match[1]], content
   )
 

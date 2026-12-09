@@ -242,6 +242,12 @@ SITE_DESCRIPTION = os.getenv(
 SITE_OG_IMAGE = os.getenv("SITE_OG_IMAGE", "")
 SITE_URL = os.getenv("SITE_URL", "/")
 SITE_ICON = os.getenv("SITE_ICON", "").strip() or "/static/logo.png"
+# Optional separate home-screen icon (iOS draws transparent icons on black);
+# defaults to SITE_ICON.
+SITE_APPLE_TOUCH_ICON = os.getenv("SITE_APPLE_TOUCH_ICON", "").strip() or SITE_ICON
+# Optional size of SITE_OG_IMAGE, sent as og:image:width/height when both set.
+SITE_OG_IMAGE_WIDTH = os.getenv("SITE_OG_IMAGE_WIDTH", "").strip()
+SITE_OG_IMAGE_HEIGHT = os.getenv("SITE_OG_IMAGE_HEIGHT", "").strip()
 SITE_FEED_NOTE = os.getenv("SITE_FEED_NOTE", "")
 CUSTOM_LINK_URL = os.getenv("CUSTOM_LINK_URL", "").strip()
 PACKET_ANALYZER_URL = os.getenv("PACKET_ANALYZER_URL", "").strip()
