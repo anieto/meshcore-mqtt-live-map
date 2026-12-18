@@ -259,7 +259,7 @@ for suffix in ['/', '/map']:
 app.turnstile_verifier.issued_tokens[token].expires_at = 0
 assert client.get(path, follow_redirects=False).status_code == 401
 assert len(calls) == 1
-assert app.mqtt_client is None
+assert not app.mqtt_clients  # MeshTexas multi-source: a list of clients
 '''
   script = (
     f"BASE = {json.dumps(base_path)}\nKEY = {json.dumps(KEY)}\n"
